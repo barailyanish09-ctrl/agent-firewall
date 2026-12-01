@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+firewall.db
+firewall.db-wal
+firewall.db-shm
