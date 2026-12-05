@@ -56,6 +56,7 @@ class Settings:
     expose_normalized_text: bool = False
     max_request_bytes: int = 65536
     rate_limit_per_min: int = 120
+    rate_limit_max_clients: int = 2048
     retention_days: int = 30
     db_path: str | None = None
     block_threshold: float = 0.70
@@ -74,6 +75,9 @@ def load_settings() -> Settings:
         expose_normalized_text=_parse_bool(os.getenv("EXPOSE_NORMALIZED_TEXT"), False),
         max_request_bytes=_parse_int(os.getenv("MAX_REQUEST_BYTES"), 65536, minimum=512),
         rate_limit_per_min=_parse_int(os.getenv("RATE_LIMIT_PER_MIN"), 120, minimum=1),
+        rate_limit_max_clients=_parse_int(
+            os.getenv("RATE_LIMIT_MAX_CLIENTS"), 2048, minimum=1
+        ),
         retention_days=_parse_int(os.getenv("RETENTION_DAYS"), 30, minimum=1),
         db_path=os.getenv("FIREWALL_DB_PATH") or None,
         block_threshold=_parse_float(os.getenv("BLOCK_THRESHOLD"), 0.70, 0.1, 1.0),

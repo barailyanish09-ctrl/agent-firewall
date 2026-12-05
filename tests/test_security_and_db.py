@@ -15,7 +15,7 @@ from auth import require_api_key
 from config import Settings, load_settings
 from database import ScanRepository
 from main import create_app
-from middleware import _extract_client_ip
+from middleware import SlidingWindowRateLimiter, _extract_client_ip
 
 
 def _request(app, method: str, path: str, **kwargs) -> httpx.Response:
@@ -239,6 +239,30 @@ def test_rate_limiting_429(tmp_path: Path) -> None:
     assert results[3].status_code == 429
     assert int(results[3].headers["retry-after"]) >= 1
     assert results[4].status_code == 200
+
+
+def test_rate_limiter_bounds_client_state_and_reclaims_idle_buckets(monkeypatch) -> None:
+    now = [100.0]
+    monkeypatch.setattr("middleware.time.monotonic", lambda: now[0])
+    limiter = SlidingWindowRateLimiter(window_seconds=10, max_clients=2)
+
+    assert limiter.check("client-a", 10) == (True, 0)
+    assert limiter.check("client-b", 10) == (True, 0)
+    assert limiter.check("client-c", 10) == (False, 10)
+    assert len(limiter._buckets) == 2
+
+    now[0] += 10
+    assert limiter.check("client-c", 10) == (True, 0)
+    assert len(limiter._buckets) == 1
+
+
+def test_rate_limit_max_clients_setting(monkeypatch) -> None:
+    monkeypatch.delenv("RATE_LIMIT_MAX_CLIENTS", raising=False)
+    assert load_settings().rate_limit_max_clients == 2048
+    monkeypatch.setenv("RATE_LIMIT_MAX_CLIENTS", "17")
+    assert load_settings().rate_limit_max_clients == 17
+    monkeypatch.setenv("RATE_LIMIT_MAX_CLIENTS", "0")
+    assert load_settings().rate_limit_max_clients == 1
 
 
 def test_validation_error_422_without_stack_trace(tmp_path: Path) -> None:
