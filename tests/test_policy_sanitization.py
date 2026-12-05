@@ -111,3 +111,13 @@ def test_api_scan_routes_through_policy_preserving_backward_compatibility(
     assert body["trust_tier"] == "untrusted_data"
     assert body["can_promote_to_system_prompt"] is False
     assert body["safe_to_execute_tools"] is False
+    assert body["normalized_text"] is None
+
+
+def test_scan_can_opt_in_to_normalized_text(tmp_path: Path) -> None:
+    app = create_app(
+        Settings(db_path=str(tmp_path / "normalized.db"), expose_normalized_text=True)
+    )
+    res = _post_scan(app, {"text": "Meeting notes", "source": "email"})
+    assert res.status_code == 200
+    assert res.json()["normalized_text"] == "Meeting notes"

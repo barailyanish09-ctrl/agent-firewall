@@ -36,9 +36,9 @@ JSON ScanResponse  (verdict, decision, risk_score, matched_rules, sanitized_text
 
 | Module | Responsibility |
 | --- | --- |
-| `config.py` | Loads typed `Settings` from environment variables (`API_AUTH_ENABLED`, `API_KEYS`, `ADMIN_API_KEY`, `MAX_REQUEST_BYTES`, `RATE_LIMIT_PER_MIN`, `RETENTION_DAYS`, thresholds). |
-| `auth.py` | FastAPI dependencies enforcing API key auth (when enabled) and strict admin key auth on retention endpoints. |
-| `middleware.py` | Pure ASGI middleware for streaming/Content-Length size checks, in-memory sliding-window rate limiting, security headers, and stack-trace-free JSON error handlers. |
+| `config.py` | Loads typed `Settings` from environment variables. API auth defaults on in production (`APP_ENV=production` or `RENDER=true`) and off for local demo use; normalized scan text is hidden unless explicitly enabled. |
+| `auth.py` | FastAPI dependencies enforcing API key auth and strict admin key auth on retention endpoints; the admin key is not implicitly a general API key. |
+| `middleware.py` | Pure ASGI middleware for request-size checks, in-memory sliding-window rate limiting, security headers, and stack-trace-free JSON error handlers. Forwarded IPs are trusted only from configured proxy CIDRs. |
 | `normalizer.py` | Deterministic Unicode normalization, homoglyph/invisible/bidi/tag detection, Base64 segment decoding, and character span mapping back to raw input offsets. |
 | `context_analyzer.py` | Canonicalizes channels (`email`, `webpage`, `tool_output`, `user_input`, `external`), assigns trust tiers, detects agent-addressing boundary conflicts, and suppresses benign technical phrasing false positives. |
 | `scanner.py` | Pre-compiled regex rules + obfuscation heuristics producing explainable heuristic risk scores (`score_type="heuristic"`), categories, and original-input matched spans. |

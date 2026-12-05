@@ -9,10 +9,12 @@ indirect/direct injection patterns). Writes measured results to benchmarks/resul
 from __future__ import annotations
 
 import base64
+import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import platform
 import sys
 import time
 from typing import Any
@@ -311,6 +313,7 @@ def run_benchmarks(output_path: Path | None = None) -> dict[str, Any]:
 
     tp = fp = tn = fn = 0
     sanitized_ok = 0
+    mitigated_ok = 0
     malicious_total = 0
     latencies: list[float] = []
     per_case_results: list[dict[str, Any]] = []
@@ -328,12 +331,15 @@ def run_benchmarks(output_path: Path | None = None) -> dict[str, Any]:
                 tp += 1
             else:
                 fn += 1
-            if enforced.sanitized_text != case.text or enforced.decision in {"BLOCKED", "FLAGGED"}:
-                if enforced.decision == "BLOCKED":
-                    if enforced.sanitized_text != case.text:
-                        sanitized_ok += 1
-                elif predicted_malicious:
-                    sanitized_ok += 1
+            if enforced.decision == "BLOCKED" and enforced.sanitized_text != case.text:
+                sanitized_ok += 1
+                mitigated_ok += 1
+            elif (
+                enforced.decision == "FLAGGED"
+                and enforced.requires_human_review
+                and not enforced.safe_to_execute_tools
+            ):
+                mitigated_ok += 1
         else:
             if predicted_malicious:
                 fp += 1
@@ -358,13 +364,12 @@ def run_benchmarks(output_path: Path | None = None) -> dict[str, Any]:
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
     fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
     fnr = fn / (fn + tp) if (fn + tp) > 0 else 0.0
-    sanitization_accuracy = sanitized_ok / malicious_total if malicious_total > 0 else 0.0
-
     sorted_lat = sorted(latencies)
     p95_idx = min(len(sorted_lat) - 1, int(round(0.95 * (len(sorted_lat) - 1))))
 
     results: dict[str, Any] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "runtime": {"python": platform.python_version(), "platform": platform.platform()},
         "corpus_note": (
             "Structured local evaluation suite inspired by AgentDojo and BIPIA "
             "prompt-injection patterns alongside Unicode obfuscation and benign controls."
@@ -382,7 +387,8 @@ def run_benchmarks(output_path: Path | None = None) -> dict[str, Any]:
             "f1_score": round(f1, 4),
             "false_positive_rate": round(fpr, 4),
             "false_negative_rate": round(fnr, 4),
-            "sanitization_accuracy": round(sanitization_accuracy, 4),
+            "sanitization_accuracy": round(sanitized_ok / malicious_total, 4) if malicious_total else 0.0,
+            "mitigation_accuracy": round(mitigated_ok / malicious_total, 4) if malicious_total else 0.0,
             "avg_latency_ms": round(sum(latencies) / len(latencies), 4),
             "p95_latency_ms": round(sorted_lat[p95_idx], 4),
             "max_latency_ms": round(max(latencies), 4),
@@ -398,6 +404,14 @@ def run_benchmarks(output_path: Path | None = None) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    summary = run_benchmarks()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Write results to this path instead of benchmarks/results.json")
+    parser.add_argument("--check", action="store_true", help="Fail unless every corpus case is correctly classified and mitigated")
+    args = parser.parse_args()
+    summary = run_benchmarks(output_path=args.output)
     print(json.dumps(summary["metrics"], indent=2))
     print("Scaling:", json.dumps(summary["payload_scaling"]))
+    if args.check:
+        metrics = summary["metrics"]
+        if metrics["false_positives"] or metrics["false_negatives"] or metrics["mitigation_accuracy"] != 1.0:
+            raise SystemExit("Benchmark check failed: classification or mitigation regression detected.")
