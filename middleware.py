@@ -42,8 +42,11 @@ SECURITY_HEADERS: tuple[tuple[bytes, bytes], ...] = (
 class SlidingWindowRateLimiter:
     """Thread-safe sliding-window in-memory rate limiter keyed by client IP."""
 
-    def __init__(self, window_seconds: float = 60.0) -> None:
+    def __init__(
+        self, window_seconds: float = 60.0, max_clients: int = 2048
+    ) -> None:
         self.window_seconds = window_seconds
+        self.max_clients = max(1, max_clients)
         self._buckets: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
@@ -55,6 +58,16 @@ class SlidingWindowRateLimiter:
         with self._lock:
             bucket = self._buckets.get(client_id)
             if bucket is None:
+                if len(self._buckets) >= self.max_clients:
+                    # Only sweep on capacity pressure; normal requests stay O(1).
+                    for existing_id, existing_bucket in list(self._buckets.items()):
+                        while existing_bucket and existing_bucket[0] <= cutoff:
+                            existing_bucket.popleft()
+                        if not existing_bucket:
+                            del self._buckets[existing_id]
+                    if len(self._buckets) >= self.max_clients:
+                        # Fail closed rather than allocating unbounded per-IP state.
+                        return False, max(1, math.ceil(self.window_seconds))
                 bucket = deque()
                 self._buckets[client_id] = bucket
 

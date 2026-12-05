@@ -17,7 +17,8 @@ Please report suspected security vulnerabilities privately via GitHub Security A
 2. **Configure Admin Protection**:
    - Set a distinct `ADMIN_API_KEY` to enable `POST /v1/admin/retention` (if unset, admin endpoints fail closed with HTTP `503`).
 3. **Request Limits & Rate Limiting**:
-   - Tune `MAX_REQUEST_BYTES` (default `65536`) and `RATE_LIMIT_PER_MIN` (default `120`) for your expected traffic profile.
+   - Tune `MAX_REQUEST_BYTES` (default `65536`), `RATE_LIMIT_PER_MIN` (default `120`), and `RATE_LIMIT_MAX_CLIENTS` (default `2048`) for your expected traffic profile. New client buckets are rejected with HTTP `429` when the bounded in-memory table is full; expired buckets are reclaimed as capacity is needed.
+   - Rate limits are per application process. Use a shared rate-limit store or gateway policy before scaling to multiple workers or instances.
    - Set `TRUSTED_PROXY_CIDRS` only to network ranges of reverse proxies that you operate. Forwarded client IP headers are ignored otherwise.
 4. **Data Minimization & Retention**:
    - Audit logs store SHA-256 hashes (`content_hash`), character lengths, and masked/truncated previews (`LOG_PREVIEW_CHARS`, default `160`).

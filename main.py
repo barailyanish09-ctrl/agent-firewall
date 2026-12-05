@@ -132,7 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Build and configure the FastAPI application with security middleware."""
     cfg = settings or load_settings()
     repo = ScanRepository(cfg.db_path)
-    rate_limiter = SlidingWindowRateLimiter()
+    rate_limiter = SlidingWindowRateLimiter(max_clients=cfg.rate_limit_max_clients)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
