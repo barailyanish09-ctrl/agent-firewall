@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-firewall-sdk"
+version = "1.0.0"
+description = "Lightweight sync/async Python client SDK for the AI Agent Prompt-Injection Firewall Proxy."
+readme = "../README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.10.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agent_firewall_sdk*"]
