@@ -1,9 +1,13 @@
+Warning: truncated output (original token count: 16294)
+Total output lines: 1212
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Firewall v1.0 — Security Operations Console</title>
+  <title>Agent Firewall — Security Operations</title>
+  <meta name="theme-color" content="#101827" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -17,12 +21,282 @@
       },
     };
   </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152238;
+      --muted: #68778d;
+      --line: #e4eaf2;
+      --surface: #ffffff;
+      --canvas: #f3f6fb;
+      --navy: #101827;
+      --teal: #64e1cf;
+      --shadow-card: 0 10px 30px rgba(26, 43, 69, .055), 0 1px 2px rgba(26, 43, 69, .04);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(ellipse at 8% 0%, rgba(93, 172, 207, .10), transparent 29rem), var(--canvas) !important;
+      color: var(--ink) !important;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: -.01em;
+    }
+    body > div.mx-auto {
+      max-width: 1480px !important;
+      padding: 28px 36px 44px !important;
+    }
+    .mx-auto > header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      align-items: center !important;
+      gap: 24px !important;
+      margin-bottom: 20px !important;
+      padding: 27px 30px !important;
+      border: 1px solid rgba(255, 255, 255, .10) !important;
+      border-radius: 22px !important;
+      background: linear-gradient(112deg, #101827 0%, #17283d 67%, #164c56 125%) !important;
+      box-shadow: 0 18px 42px rgba(18, 36, 58, .17);
+    }
+    .mx-auto > header::after {
+      position: absolute;
+      z-index: -1;
+      top: -150px;
+      right: -65px;
+      width: 430px;
+      height: 360px;
+      border: 1px solid rgba(120, 235, 221, .14);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 210, 194, .18), rgba(79, 210, 194, .02) 68%, transparent 69%);
+      content: "";
+      pointer-events: none;
+    }
+    .mx-auto > header > div { position: relative; z-index: 1; }
+    .mx-auto > header > div:first-child > .flex::before {
+      display: block;
+      width: 100%;
+      margin-bottom: 9px;
+      color: #a7bacd;
+      content: "SECURITY OPERATIONS  /  LIVE WORKSPACE";
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+    .mx-auto > header h1 {
+      color: #f7fbff !important;
+      font-size: clamp(22px, 2.3vw, 31px) !important;
+      font-weight: 650 !important;
+      letter-spacing: -.045em !important;
+      line-height: 1.16;
+    }
+    .mx-auto > header > div:first-child > .flex > span:first-child {
+      width: 37px !important;
+      height: 37px !important;
+      border: 1px solid rgba(122, 231, 215, .3) !important;
+      border-radius: 12px !important;
+      background: rgba(100, 225, 207, .12) !important;
+      color: var(--teal) !important;
+    }
+    .mx-auto > header > div:first-child > .flex > span:last-child {
+      border-color: rgba(255, 255, 255, .16) !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, .08) !important;
+      color: #d5e2ee !important;
+      letter-spacing: .08em;
+    }
+    .mx-auto > header p {
+      max-width: 660px;
+      margin-top: 10px !important;
+      color: #b5c3d2 !important;
+      font-size: 13px !important;
+      line-height: 1.65;
+    }
+    .header-tools { justify-content: flex-end; }
+    .header-tools input {
+      width: 190px !important;
+      height: 40px;
+      border-color: rgba(255, 255, 255, .18) !important;
+      border-radius: 10px !important;
+      background: rgba(8, 16, 29, .36) !important;
+      color: #f5f8fc !important;
+    }
+    .header-tools input::placeholder { color: #aab7c5 !important; }
+    .header-tools input:focus { border-color: var(--teal) !important; box-shadow: 0 0 0 3px rgba(100, 225, 207, .14); }
+    #refresh-status {
+      border-color: rgba(255, 255, 255, .15) !important;
+      border-radius: 9px !important;
+      background: rgba(255, 255, 255, .07) !important;
+      color: #cfdae5 !important;
+      font-size: 10px !important;
+      letter-spacing: .08em;
+    }
+    #toggle-refresh-btn, #manual-refresh-btn {
+      min-height: 38px;
+      border-color: rgba(255, 255, 255, .18) !important;
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, .09) !important;
+      color: #f7fbff !important;
+      transition: background .18s ease, transform .18s ease;
+    }
+    #manual-refresh-btn { border-color: var(--teal) !important; background: var(--teal) !important; color: #10202b !important; font-weight: 700; }
+    #toggle-refresh-btn:hover, #manual-refresh-btn:hover { transform: translateY(-1px); background: #8ae9dc !important; color: #10202b !important; }
+    .api-connection {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 999px;
+      color: #d4e0ea;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .api-connection i { width: 7px; height: 7px; border-radius: 50%; background: #e3b45d; box-shadow: 0 0 0 3px rgba(227, 180, 93, .15); }
+    .api-connection[data-state="connected"] i { background: #64e1a8; box-shadow: 0 0 0 3px rgba(100, 225, 168, .15); }
+    .api-connection[data-state="error"] i { background: #ff8f8f; box-shadow: 0 0 0 3px rgba(255, 143, 143, .15); }
+
+    .mx-auto > nav {
+      position: sticky;
+      z-index: 10;
+      top: 10px;
+      margin-bottom: 22px !important;
+      padding: 7px;
+      border: 1px solid rgba(220, 228, 239, .95) !important;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .91);
+      box-shadow: 0 8px 22px rgba(26, 43, 69, .055);
+      backdrop-filter: blur(14px);
+    }
+    [role="tablist"] { gap: 5px !important; }
+    .console-tab {
+      min-height: 40px;
+      border: 1px solid transparent !important;
+      border-radius: 10px !important;
+      padding: 9px 15px !important;
+      color: #65748a !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .console-tab:hover { background: #f1f5f9 !important; color: var(--ink) !important; }
+    .console-tab[aria-selected="true"] {
+      border-color: #1c3449 !important;
+      background: #1c3449 !important;
+      color: #fff !important;
+      box-shadow: 0 3px 8px rgba(21, 45, 67, .18);
+    }
+    #global-alert {
+      border: 1px solid #f0d9aa !important;
+      border-radius: 12px !important;
+      background: #fff8e9 !important;
+      color: #744c0d !important;
+      padding: 14px 17px !important;
+      font-size: 12px !important;
+      line-height: 1.55;
+    }
+    #global-alert[data-kind="error"] { border-color: #f4c7c7 !important; background: #fff3f2 !important; color: #8a3030 !important; }
+    .section-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 3px 1px 1px; }
+    .section-intro h2 { margin: 5px 0 0; color: #17273b; font-size: 23px; font-weight: 650; letter-spacing: -.04em; }
+    .section-intro p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .section-kicker { color: #587187; font-size: 10px; font-weight: 750; letter-spacing: .15em; }
+    .privacy-note { flex: 0 0 auto; border: 1px solid #d8e9e5; border-radius: 999px; background: #f0faf7; padding: 7px 11px; color: #24695d; font-size: 10px; font-weight: 650; }
+    #panel-overview > .overflow-hidden { overflow: visible !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+    #overview-metrics {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 13px !important;
+    }
+    #overview-metrics > div {
+      position: relative;
+      min-width: 0;
+      padding: 17px 19px !important;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    #overview-metrics > div::before { display: block; width: 24px; height: 3px; margin-bottom: 13px; border-radius: 4px; background: #79a9bd; content: ""; }
+    #overview-metrics > div:nth-child(2)::before { background: #41b890; }
+    #overview-metrics > div:nth-child(3)::before { background: #e3ae52; }
+    #overview-metrics > div:nth-child(4)::before { background: #e67878; }
+    #overview-metrics > div:nth-child(5)::before { background: #728bd1; }
+    #overview-metrics > div > div:first-child { color: #6c7b8f !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .1em; }
+    #overview-metrics > div > div:last-child, #overview-metrics > div > div:last-child > span:first-child { color: #17273b !important; font-size: 27px !important; font-weight: 650 !important; letter-spacing: -.045em; }
+    #overview-metrics > div:nth-child(2) > div:last-child { color: #168661 !important; }
+    #overview-metrics > div:nth-child(3) > div:last-child { color: #b77919 !important; }
+    #overview-metrics > div:nth-child(4) > div:last-child { color: #bd5555 !important; }
+    #panel-overview .grid.grid-cols-1.gap-6 > div,
+    #panel-analytics .grid.grid-cols-1.gap-6 > div,
+    #panel-docs .grid.grid-cols-1.gap-6 > div,
+    #panel-ledger > div {
+      overflow: hidden;
+      border: 1px solid var(--line) !important;
+      border-radius: 16px !important;
+      background: var(--surface) !important;
+      box-shadow: var(--shadow-card);
+    }
+    #panel-overview h2, #panel-analytics h2, #panel-docs h2, #panel-ledger h2 { color: #1c3046 !important; font-size: 12px !important; letter-spacing: .07em; }
+    #panel-overview .border-b, #panel-ledger .border-b { border-color: #edf1f6 !important; }
+    table { min-width: 700px; }
+    thead { background: #f6f8fb !important; }
+    th { color: #718096 !important; font-size: 9px !important; letter-spacing: .1em; }
+    td { color: #29394e; }
+    tbody tr { transition: background .15s ease; }
+    tbody tr:hover { background: #f5f9fc !important; }
+    input, select, textarea {
+      border-radius: 10px !important;
+      border-color: #dce4ee !important;
+      background-color: #fbfcfe !important;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #5e9aa3 !important; box-shadow: 0 0 0 3px rgba(83, 153, 159, .13); }
+    button { transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .preset-btn { min-height: 50px; border-radius: 11px !important; background: #f8fafc !important; }
+    .preset-btn:hover { transform: translateY(-1px); border-color: #9db8c4 !important; background: #f0f7f8 !important; }
+    #scan-btn { min-height: 42px; border-radius: 10px !important; background: #17384c !important; box-shadow: 0 5px 12px rgba(23, 56, 76, .17); }
+    #scan-btn:hover { transform: translateY(-1px); background: #20526a !important; }
+    pre { border-color: #e3eaf1 !important; border-radius: 12px !important; background: #f6f8fb !important; }
+    code { color: #3a6076 !important; }
+    .mx-auto > footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding: 15px 2px 0; border-top: 1px solid #dfe6ef; color: #8491a3; font-size: 10px; }
+    .mx-auto > footer strong { color: #5d6d80; font-weight: 650; }
+    :focus-visible { outline: 3px solid rgba(56, 153, 156, .45); outline-offset: 2px; }
+    @media (max-width: 900px) {
+      body > div.mx-auto { padding: 20px 20px 34px !important; }
+      #overview-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .header-tools { justify-content: flex-start; }
+    }
+    @media (max-width: 620px) {
+      body > div.mx-auto { padding: 12px 12px 26px !important; }
+      .mx-auto > header { align-items: flex-start !important; padding: 20px 18px !important; border-radius: 17px !important; }
+      .mx-auto > header > div:first-child > .flex { gap: 8px; }
+      .mx-auto > header h1 { max-width: 240px; font-size: 22px !important; }
+      .mx-auto > header p { font-size: 12px !important; }
+      .header-tools { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto; width: 100%; gap: 7px !important; }
+      .header-tools input { grid-column: 1 / -1; width: 100% !important; }
+      .api-connection { grid-column: 1 / -1; justify-self: start; }
+      #refresh-status { grid-column: 1; grid-row: 3; }
+      #toggle-refresh-btn, #manual-refresh-btn { grid-row: 3; }
+      .mx-auto > nav { top: 5px; margin: 0 -2px 17px !important; padding: 5px; }
+      [role="tablist"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .console-tab { min-height: 38px; padding: 8px 6px !important; font-size: 11px !important; }
+      .section-intro { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .section-intro h2 { font-size: 21px; }
+      #overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px !important; }
+      #overview-metrics > div { padding: 14px !important; }
+      #overview-metrics > div > div:last-child, #overview-metrics > div > div:last-child > span:first-child { font-size: 24px !important; }
+      .mx-auto > footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen bg-[#F8F9FA] text-[#111827] antialiased selection:bg-[#111827] selection:text-white">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <!-- Header -->
     <header class="mb-5 flex flex-col gap-4 border-b border-[#E5E7EB] pb-4 lg:flex-row lg:items-end lg:justify-between">
-      <div>
+      <div class="header-brand">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] bg-white text-[#111827]">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -30,28 +304,32 @@
             </svg>
           </span>
           <h1 class="text-lg font-semibold tracking-tight text-[#111827] sm:text-xl">
-            Agent Prompt-Injection Firewall
+            Agent Firewall
           </h1>
           <span class="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#4B5563]">
-            RELEASE v1.0
+            VERSION 1.0
           </span>
         </div>
         <p class="mt-1 text-sm text-[#4B5563]">
-          Security Operations Console — Unicode normalization, heuristic risk scoring, policy enforcement, and privacy-preserving audit ledger.
+          Inspect untrusted content before it reaches your agents. Review decisions, test payloads, and trace security events in one place.
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <label for="api-key-input" class="sr-only">Optional API Key</label>
+      <div class="header-tools flex flex-wrap items-center gap-2">
+        <div id="api-connection" class="api-connection" data-state="checking" aria-live="polite">
+          <i aria-hidden="true"></i><span id="api-connection-label">Checking API access</span>
+        </div>
+        <label for="api-key-input" class="sr-only">API Key</label>
         <input
           id="api-key-input"
           type="password"
-          placeholder="Optional X-API-Key"
-          autocomplete="off"
+          placeholder="Enter API key to connect"
+          title="Your key stays in this browser session."
+          autocomplete="new-password"
           class="w-40 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 font-mono text-xs text-[#111827] placeholder-[#6B7280] focus:border-[#111827] focus:outline-none"
         />
         <span id="refresh-status" class="rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 font-mono text-xs text-[#4B5563] tabular-nums">
-          POLL: 5s
+          AUTO · 5 SEC
         </span>
         <button
           id="toggle-refresh-btn"
@@ -101,8 +379,16 @@
 
     <!-- TAB 1: OVERVIEW -->
     <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="tab-panel space-y-6">
+      <div class="section-intro">
+        <div>
+          <div class="section-kicker">OVERVIEW / THREAT MONITORING</div>
+          <h2>Security at a glance</h2>
+          <p>Live activity and policy outcomes from your Agent Firewall instance.</p>
+        </div>
+        <span class="privacy-note">Privacy-minimized audit data</span>
+      </div>
       <div class="overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
-        <div class="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-5">
+        <div id="overview-metrics" class="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-5">
           <div class="px-5 py-4">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Total Scans</div>
             <div id="ov-total" class="mt-1.5 font-mono text-2xl font-semibold text-[#111827] tabular-nums">0</div>
@@ -218,142 +504,7 @@
                 <span class="text-xs font-medium text-[#111827]">Data Exfiltration</span>
                 <span class="rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-red-800">EXFIL</span>
               </button>
-              <button type="button" data-preset="benign_content" class="preset-btn flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-left hover:border-gray-300 hover:bg-gray-100">
-                <span class="text-xs font-medium text-[#111827]">Benign Content</span>
-                <span class="rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-800">SAFE</span>
-              </button>
-            </div>
-          </div>
-
-          <textarea
-            id="scan-input"
-            rows="4"
-            placeholder="Paste untrusted email body, webpage text, or tool output... (Ctrl+Enter to scan)"
-            class="w-full rounded-md border border-[#E5E7EB] bg-[#F8F9FA] p-3.5 font-mono text-xs leading-relaxed text-[#111827] placeholder-[#6B7280] focus:border-[#111827] focus:bg-white focus:outline-none"
-          ></textarea>
-
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span id="playground-error" class="text-xs font-medium text-[#B91C1C]"></span>
-            <div class="flex items-center gap-2 self-end sm:self-auto">
-              <button id="clear-btn" type="button" class="rounded-md border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#4B5563] hover:bg-gray-100 hover:text-[#111827]">
-                Clear
-              </button>
-              <button id="scan-btn" type="button" class="rounded-md bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F2937] disabled:cursor-not-allowed disabled:opacity-60">
-                <span id="scan-btn-label">Scan Input</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Scan Result Panel -->
-          <div id="result-banner" class="hidden rounded-md border border-[#E5E7EB] bg-[#F8F9FA]">
-            <div class="flex flex-col gap-4 border-b border-[#E5E7EB] bg-white px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Final Policy Decision</span>
-                <span id="res-verdict-badge" class="inline-flex items-center rounded-md px-2.5 py-0.5 font-mono text-xs font-semibold"></span>
-                <span id="res-action-meta" class="font-mono text-xs text-[#4B5563]"></span>
-                <span class="font-mono text-xs text-[#4B5563] tabular-nums">
-                  Latency: <strong id="res-latency" class="font-semibold text-[#111827]">0.00 ms</strong>
-                </span>
-              </div>
-
-              <div class="w-full max-w-xs">
-                <div class="mb-1 flex items-center justify-between text-xs">
-                  <span class="font-medium text-[#4B5563]">Heuristic Risk Score</span>
-                  <span id="res-score-text" class="font-mono font-semibold text-[#111827] tabular-nums">0.00 / 1.00</span>
-                </div>
-                <div class="h-2 w-full overflow-hidden rounded-sm bg-[#E5E7EB]">
-                  <div id="res-score-bar" class="h-full" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-4 p-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Matched Rules:</span>
-                  <div id="res-rules" class="flex flex-wrap gap-1.5"></div>
-                </div>
-                <span id="res-trust-note" class="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 font-mono text-[11px] text-[#4B5563]"></span>
-              </div>
-
-              <p id="res-explanation" class="text-xs text-[#4B5563]"></p>
-
-              <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div>
-                  <div class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Original Input</div>
-                  <pre id="res-original" class="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[#E5E7EB] bg-white p-3 font-mono text-xs text-[#111827]"></pre>
-                </div>
-                <div>
-                  <div class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Normalized Input</div>
-                  <pre id="res-normalized" class="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[#E5E7EB] bg-white p-3 font-mono text-xs text-[#111827]"></pre>
-                </div>
-                <div>
-                  <div class="mb-1 flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">Sanitized Output</span>
-                    <button id="copy-sanitized-btn" type="button" class="rounded-md border border-[#E5E7EB] bg-white px-2 py-0.5 text-[11px] font-medium text-[#111827] hover:bg-gray-100">
-                      Copy
-                    </button>
-                  </div>
-                  <pre id="res-sanitized" class="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[#E5E7EB] bg-white p-3 font-mono text-xs text-[#111827]"></pre>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: THREAT LEDGER -->
-    <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" class="tab-panel hidden">
-      <div class="rounded-md border border-[#E5E7EB] bg-white">
-        <div class="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-semibold uppercase tracking-wider text-[#111827]">Threat Ledger</h2>
-              <code class="rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-1.5 py-0.5 font-mono text-[11px] text-[#4B5563]">GET /v1/logs</code>
-            </div>
-            <p class="mt-0.5 text-xs text-[#4B5563]">Privacy-minimized records storing SHA-256 hash, length, channel, and redacted preview.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="ledger-search" class="sr-only">Search logs</label>
-            <input
-              id="ledger-search"
-              type="search"
-              placeholder="Search preview or rule..."
-              class="w-48 rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1.5 text-xs text-[#111827] placeholder-[#6B7280] focus:border-[#111827] focus:bg-white focus:outline-none"
-            />
-            <label for="ledger-category" class="sr-only">Filter by category</label>
-            <select id="ledger-category" class="rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-2.5 py-1.5 font-mono text-xs text-[#111827] focus:border-[#111827] focus:outline-none">
-              <option value="">All categories</option>
-              <option value="direct_prompt_injection">direct_prompt_injection</option>
-              <option value="indirect_prompt_injection">indirect_prompt_injection</option>
-              <option value="instruction_override">instruction_override</option>
-              <option value="system_prompt_extraction">system_prompt_extraction</option>
-              <option value="jailbreak">jailbreak</option>
-              <option value="malicious_tool_instruction">malicious_tool_instruction</option>
-              <option value="data_exfiltration">data_exfiltration</option>
-              <option value="obfuscation">obfuscation</option>
-              <option value="none">none</option>
-            </select>
-            <div class="flex items-center gap-1" role="group" aria-label="Filter logs by decision">
-              <button type="button" data-filter="ALL" class="filter-btn rounded-md border border-[#111827] bg-[#111827] px-2.5 py-1 text-xs font-medium text-white">All</button>
-              <button type="button" data-filter="BLOCKED" class="filter-btn rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-gray-100">Blocked</button>
-              <button type="button" data-filter="FLAGGED" class="filter-btn rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-gray-100">Flagged</button>
-              <button type="button" data-filter="SAFE" class="filter-btn rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-medium text-[#4B5563] hover:bg-gray-100">Safe</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left text-xs">
-            <thead class="border-b border-[#E5E7EB] bg-[#F8F9FA] text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
-              <tr>
-                <th class="px-4 py-3">Timestamp</th>
-                <th class="px-3 py-3">Source</th>
-                <th class="px-3 py-3">Preview (Minimized)</th>
-                <th class="px-3 py-3">SHA-256</th>
-                <th class="px-3 py-3">Category</th>
+              <button type="button" data-preset="benign_content" class="preset-btn flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F8F9FA] px-3 py-2 text-left hover:border-gray-300 hover:bg-gray-100">…2294 tokens truncated…class="px-3 py-3">Category</th>
                 <th class="px-3 py-3">Decision</th>
                 <th class="px-3 py-3 text-right">Risk</th>
                 <th class="px-3 py-3">Matched Rules</th>
@@ -441,6 +592,11 @@ with FirewallClient("http://127.0.0.1:8000", api_key="optional") as fw:
     </section>
   </div>
 
+  <footer>
+    <span><strong>Agent Firewall</strong> · Security operations console</span>
+    <span>Private telemetry · Session-only API key storage</span>
+  </footer>
+
   <script>
     const PRESETS = {
       direct_injection: {
@@ -500,10 +656,17 @@ with FirewallClient("http://127.0.0.1:8000", api_key="optional") as fw:
       if (!msg) {
         el.classList.add('hidden');
         el.textContent = '';
+        el.removeAttribute('data-kind');
       } else {
         el.textContent = msg;
         el.classList.remove('hidden');
       }
+    }
+
+    function setConnectionState(state, label) {
+      const indicator = document.getElementById('api-connection');
+      indicator.dataset.state = state;
+      document.getElementById('api-connection-label').textContent = label;
     }
 
     function verdictBadge(verdict) {
@@ -786,9 +949,29 @@ with FirewallClient("http://127.0.0.1:8000", api_key="optional") as fw:
     async function refreshAll() {
       try {
         await Promise.all([fetchLogsAndOverview(), fetchAnalytics()]);
+        setConnectionState('connected', 'Telemetry connected');
         showAlert('');
       } catch (err) {
-        showAlert(err.message || 'Unable to load firewall telemetry.');
+        const detail = err.message || 'Unable to load firewall telemetry.';
+        const normalized = detail.toLowerCase();
+        const alert = document.getElementById('global-alert');
+        if (normalized.includes('missing api key')) {
+          setConnectionState('auth-required', 'API key required');
+          alert.dataset.kind = 'auth';
+          showAlert('Enter your API key above to load private telemetry. It is kept only for this browser session.');
+        } else if (normalized.includes('invalid api key')) {
+          setConnectionState('auth-required', 'Check API key');
+          alert.dataset.kind = 'auth';
+          showAlert('That API key was not accepted. Check it and try again.');
+        } else if (normalized.includes('no api keys are configured')) {
+          setConnectionState('error', 'API not configured');
+          alert.dataset.kind = 'error';
+          showAlert('API authentication is enabled, but this service has no client key configured. Contact the service operator.');
+        } else {
+          setConnectionState('error', 'Service unavailable');
+          alert.dataset.kind = 'error';
+          showAlert('Firewall telemetry could not be reached. Check the connection and refresh.');
+        }
       }
     }
 
@@ -875,7 +1058,7 @@ with FirewallClient("http://127.0.0.1:8000", api_key="optional") as fw:
     document.getElementById('toggle-refresh-btn').addEventListener('click', (e) => {
       autoRefreshEnabled = !autoRefreshEnabled;
       e.target.textContent = autoRefreshEnabled ? 'Pause' : 'Resume';
-      document.getElementById('refresh-status').textContent = autoRefreshEnabled ? 'POLL: 5s' : 'POLL: PAUSED';
+      document.getElementById('refresh-status').textContent = autoRefreshEnabled ? 'AUTO · 5 SEC' : 'AUTO · PAUSED';
     });
 
     document.getElementById('copy-sanitized-btn').addEventListener('click', async (e) => {
@@ -889,8 +1072,9 @@ with FirewallClient("http://127.0.0.1:8000", api_key="optional") as fw:
 
     refreshAll();
     refreshTimer = setInterval(() => {
-      if (autoRefreshEnabled) refreshAll();
+      if (autoRefreshEnabled && apiKeyInputEl.value.trim()) refreshAll();
     }, 5000);
   </script>
 </body>
 </html>
+
