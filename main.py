@@ -55,7 +55,7 @@ class ScanResponse(BaseModel):
     source: str = "tool_output"
     channel: str = "tool_output"
     recommended_action: RecommendedAction = "ALLOW"
-    normalized_text: str = ""
+    normalized_text: str | None = None
     trust_tier: str = "untrusted_data"
     can_promote_to_system_prompt: bool = False
     safe_to_execute_tools: bool = True
@@ -206,7 +206,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             source=enforced.source,
             channel=enforced.channel,
             recommended_action=enforced.recommended_action,
-            normalized_text=enforced.normalized_text,
+            normalized_text=(
+                enforced.normalized_text if cfg.expose_normalized_text else None
+            ),
             trust_tier=enforced.trust_tier,
             can_promote_to_system_prompt=enforced.can_promote_to_system_prompt,
             safe_to_execute_tools=enforced.safe_to_execute_tools,

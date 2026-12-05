@@ -44,8 +44,6 @@ def require_api_key(request: Request) -> str:
         return "anonymous"
 
     allowed = settings.api_keys
-    if settings.admin_api_key:
-        allowed = (*allowed, settings.admin_api_key)
 
     if not allowed:
         raise HTTPException(

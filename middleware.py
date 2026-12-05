@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+import ipaddress
 import logging
 import math
 import threading
@@ -74,17 +75,41 @@ class SlidingWindowRateLimiter:
             self._buckets.clear()
 
 
-def _extract_client_ip(scope: Scope) -> str:
+def _extract_client_ip(scope: Scope, trusted_proxy_cidrs: tuple[str, ...] = ()) -> str:
+    """Use forwarding metadata only when the direct peer is a configured proxy."""
+    client = scope.get("client")
+    peer = str(client[0]) if client and client[0] else "unknown"
+    try:
+        peer_ip = ipaddress.ip_address(peer)
+    except ValueError:
+        return peer
+
+    trusted_networks = []
+    for cidr in trusted_proxy_cidrs:
+        try:
+            trusted_networks.append(ipaddress.ip_network(cidr, strict=False))
+        except ValueError:
+            continue
+    if not any(peer_ip in network for network in trusted_networks):
+        return peer
+
     headers = dict(scope.get("headers") or ())
     forwarded = headers.get(b"x-forwarded-for")
     if forwarded:
-        first_hop = forwarded.decode("latin-1").split(",")[0].strip()
-        if first_hop:
-            return first_hop
-    client = scope.get("client")
-    if client and client[0]:
-        return str(client[0])
-    return "unknown"
+        chain = [item.strip() for item in forwarded.decode("latin-1").split(",")]
+        for address in reversed(chain):
+            try:
+                candidate = ipaddress.ip_address(address)
+            except ValueError:
+                break
+            if not any(candidate in network for network in trusted_networks):
+                return str(candidate)
+        if chain:
+            try:
+                return str(ipaddress.ip_address(chain[0]))
+            except ValueError:
+                pass
+    return peer
 
 
 class SecurityMiddleware:
@@ -106,8 +131,6 @@ class SecurityMiddleware:
             return
 
         path: str = scope.get("path", "")
-        headers_dict = dict(scope.get("headers") or ())
-
         async def send_with_security_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 raw_headers = list(message.get("headers") or ())
@@ -122,7 +145,7 @@ class SecurityMiddleware:
 
         # 1. Rate limiting on API routes (never block /health probes or static dashboard).
         if path.startswith("/v1/"):
-            client_ip = _extract_client_ip(scope)
+            client_ip = _extract_client_ip(scope, self.settings.trusted_proxy_cidrs)
             allowed, retry_after = self.rate_limiter.check(
                 client_ip, self.settings.rate_limit_per_min
             )
@@ -137,12 +160,19 @@ class SecurityMiddleware:
 
         # 2. Strict Content-Length pre-check.
         max_bytes = self.settings.max_request_bytes
-        content_length_raw = headers_dict.get(b"content-length")
-        if content_length_raw is not None:
-            try:
-                content_length = int(content_length_raw.decode("latin-1").strip())
-            except ValueError:
-                content_length = -1
+        content_lengths = [
+            value for name, value in scope.get("headers", ()) if name.lower() == b"content-length"
+        ]
+        if content_lengths:
+            decoded_lengths = [value.decode("latin-1").strip() for value in content_lengths]
+            if len(set(decoded_lengths)) != 1 or not decoded_lengths[0].isdigit():
+                response = JSONResponse(
+                    status_code=400,
+                    content={"detail": "Invalid Content-Length header."},
+                )
+                await response(scope, receive, send_with_security_headers)
+                return
+            content_length = int(decoded_lengths[0])
             if content_length > max_bytes:
                 response = JSONResponse(
                     status_code=413,

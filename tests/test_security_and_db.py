@@ -9,10 +9,13 @@ from pathlib import Path
 import sqlite3
 
 import httpx
+import pytest
 
-from config import Settings
+from auth import require_api_key
+from config import Settings, load_settings
 from database import ScanRepository
 from main import create_app
+from middleware import _extract_client_ip
 
 
 def _request(app, method: str, path: str, **kwargs) -> httpx.Response:
@@ -94,6 +97,67 @@ def test_api_key_authentication_modes(tmp_path: Path) -> None:
         headers={"Authorization": "Bearer client-key-2"},
     )
     assert ok_bearer.status_code == 200
+
+
+def test_admin_key_is_not_valid_for_regular_api_access(tmp_path: Path) -> None:
+    app = create_app(
+        Settings(api_auth_enabled=True, admin_api_key="admin-only", db_path=str(tmp_path / "auth.db"))
+    )
+    response = _request(
+        app,
+        "POST",
+        "/v1/scan",
+        json={"text": "hello"},
+        headers={"X-API-Key": "admin-only"},
+    )
+    assert response.status_code == 403
+
+
+def test_production_defaults_require_auth_but_local_demo_is_unchanged(monkeypatch) -> None:
+    monkeypatch.delenv("API_AUTH_ENABLED", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    assert load_settings().api_auth_enabled is False
+
+    monkeypatch.setenv("APP_ENV", "production")
+    assert load_settings().api_auth_enabled is True
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.setenv("RENDER", "true")
+    assert load_settings().api_auth_enabled is True
+    monkeypatch.setenv("API_AUTH_ENABLED", "false")
+    assert load_settings().api_auth_enabled is False
+
+
+def test_forwarded_for_is_ignored_unless_peer_is_trusted() -> None:
+    untrusted_scope = {
+        "client": ("198.51.100.8", 1234),
+        "headers": [(b"x-forwarded-for", b"203.0.113.42")],
+    }
+    assert _extract_client_ip(untrusted_scope) == "198.51.100.8"
+
+    trusted_scope = {
+        "client": ("10.0.0.8", 1234),
+        "headers": [(b"x-forwarded-for", b"198.51.100.7, 203.0.113.42")],
+    }
+    assert _extract_client_ip(trusted_scope, ("10.0.0.0/8",)) == "203.0.113.42"
+
+
+@pytest.mark.parametrize("content_length", [b"-1", b"abc", b"1, 1"])
+def test_invalid_content_length_is_rejected(tmp_path: Path, content_length: bytes) -> None:
+    app = create_app(Settings(db_path=str(tmp_path / "bad-length.db")))
+
+    async def _run() -> httpx.Response:
+        async with app.router.lifespan_context(app):
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+                request = client.build_request("POST", "/v1/scan", content=b"{}")
+                request.headers.pop("content-length", None)
+                request.headers["content-length"] = content_length.decode("latin-1")
+                return await client.send(request)
+
+    response = asyncio.run(_run())
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid Content-Length header."
 
 
 def test_admin_retention_endpoint_protection(tmp_path: Path) -> None:

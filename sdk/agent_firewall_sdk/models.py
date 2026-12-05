@@ -33,7 +33,7 @@ class ScanDecision(BaseModel):
     source: str = "tool_output"
     channel: str = "tool_output"
     recommended_action: RecommendedAction = "ALLOW"
-    normalized_text: str = ""
+    normalized_text: str | None = None
     trust_tier: str = "untrusted_data"
     can_promote_to_system_prompt: bool = False
     safe_to_execute_tools: bool = True

@@ -414,7 +414,7 @@
 
           <h3 class="text-xs font-semibold uppercase tracking-wider text-[#111827]">Authentication &amp; Limits</h3>
           <ul class="list-disc space-y-1.5 pl-5 text-xs text-[#4B5563]">
-            <li>Set <code class="font-mono text-[#111827]">API_AUTH_ENABLED=true</code> and <code class="font-mono text-[#111827]">API_KEYS=key1,key2</code> to require <code class="font-mono text-[#111827]">X-API-Key</code> or <code class="font-mono text-[#111827]">Authorization: Bearer</code> on <code class="font-mono text-[#111827]">/v1/*</code>.</li>
+            <li>Production mode enables API authentication by default. Set <code class="font-mono text-[#111827]">API_KEYS=key1,key2</code> to require <code class="font-mono text-[#111827]">X-API-Key</code> or <code class="font-mono text-[#111827]">Authorization: Bearer</code> on <code class="font-mono text-[#111827]">/v1/*</code>.</li>
             <li>Set <code class="font-mono text-[#111827]">ADMIN_API_KEY</code> to enable <code class="font-mono text-[#111827]">POST /v1/admin/retention</code>.</li>
             <li>Error codes: <code class="font-mono">401</code> missing key, <code class="font-mono">403</code> invalid key, <code class="font-mono">413</code> payload exceeds <code class="font-mono">MAX_REQUEST_BYTES</code>, <code class="font-mono">422</code> validation error, <code class="font-mono">429</code> rate limit exceeded, <code class="font-mono">503</code> admin key unconfigured.</li>
           </ul>
